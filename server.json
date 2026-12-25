@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Hug0x0/mcp-local-risk-france",
+  "title": "French Local Risks",
+  "description": "French local risks: radon, seismic zoning, commune briefs and Georisques sources.",
+  "repository": {
+    "url": "https://github.com/Hug0x0/mcp-local-risk-france",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "mcp-local-risk-france",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

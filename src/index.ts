@@ -3,6 +3,11 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
+import { readFileSync } from 'node:fs';
+
+/** Version from package.json, which npm always ships next to dist/. */
+const VERSION: string = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
+const REQUEST_TIMEOUT_MS = 45_000;
 
 const CONFIG = {
   "name": "mcp-local-risk-france",
@@ -37,7 +42,7 @@ const CONFIG = {
     "Search data.gouv.fr for PPR and flood-risk datasets.",
     "Explain how to combine Géorisques and commune codes."
   ],
-  "dataGouvDefaultQuery": "géorisques PPR inondation",
+  "dataGouvDefaultQuery": "risque inondation",
   "localItems": []
 } as const;
 
@@ -83,22 +88,30 @@ function htmlToText(html: string): string {
 
 async function fetchJson<T>(url: string): Promise<T> {
   const response = await fetch(url, {
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     headers: {
       Accept: 'application/json,*/*',
-      'User-Agent': `${CONFIG.name}/0.1 (+https://github.com/Hug0x0/${CONFIG.name})`,
+      'User-Agent': `${CONFIG.name}/${VERSION} (+https://github.com/Hug0x0/${CONFIG.name})`,
     },
   });
   if (!response.ok) {
     throw new Error(`HTTP ${response.status} while fetching ${url}`);
   }
-  return response.json() as Promise<T>;
+  const body = await response.text();
+  try {
+    return JSON.parse(body) as T;
+  } catch {
+    // Some providers answer 200 with an HTML page during maintenance.
+    throw new Error(`${new URL(url).hostname} did not return JSON; the service may be under maintenance. Try again later.`);
+  }
 }
 
 async function fetchText(url: string): Promise<string> {
   const response = await fetch(url, {
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     headers: {
       Accept: 'text/html,text/plain,*/*',
-      'User-Agent': `${CONFIG.name}/0.1 (+https://github.com/Hug0x0/${CONFIG.name})`,
+      'User-Agent': `${CONFIG.name}/${VERSION} (+https://github.com/Hug0x0/${CONFIG.name})`,
     },
   });
   if (!response.ok) {
@@ -118,7 +131,7 @@ function sourceByKey(key: string) {
 
 const server = new McpServer({
   name: CONFIG.name,
-  version: '0.1.0',
+  version: VERSION,
 });
 
 server.tool(
@@ -340,7 +353,7 @@ server.tool(
   'local_risk_france_search_risk_datasets',
   'Search data.gouv.fr for local-risk datasets, combining a risk topic and optional commune/departement context.',
   {
-    topic: z.string().default('géorisques risques naturels').describe('Risk topic, e.g. "inondation", "PPR", "mouvements de terrain", "ICPE", "argiles".'),
+    topic: z.string().default('risques naturels').describe('Risk topic, e.g. "inondation", "PPR", "mouvements de terrain", "ICPE", "argiles".'),
     place: z.string().optional().describe('Optional place name/code added to the search, e.g. "974", "Saint-Denis".'),
     page_size: z.number().int().min(1).max(50).default(10).describe('Number of datasets to return.'),
   },
