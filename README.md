@@ -24,6 +24,14 @@ French commune-level risk intelligence using Géorisques, administrative referen
 
 ## Install
 
+Requires Node.js 20+.
+
+```bash
+claude mcp add local-risk-france -- npx -y mcp-local-risk-france
+```
+
+From source:
+
 ```bash
 npm install
 npm run build
@@ -38,7 +46,7 @@ npm run dev
   "mcpServers": {
     "local-risk-france": {
       "command": "npx",
-      "args": ["mcp-local-risk-france"]
+      "args": ["-y", "mcp-local-risk-france"]
     }
   }
 }

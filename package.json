@@ -1,6 +1,7 @@
 {
   "name": "mcp-local-risk-france",
   "version": "0.1.0",
+  "mcpName": "io.github.Hug0x0/mcp-local-risk-france",
   "description": "MCP server for French local natural, technological, and industrial risk discovery.",
   "type": "module",
   "bin": {

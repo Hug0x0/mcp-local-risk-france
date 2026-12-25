@@ -5,7 +5,7 @@
   "mcpServers": {
     "local-risk-france": {
       "command": "npx",
-      "args": ["mcp-local-risk-france"]
+      "args": ["-y", "mcp-local-risk-france"]
     }
   }
 }
